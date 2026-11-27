@@ -1,7 +1,12 @@
 venv/
 *.pyc
 __pycache__/
-*.sqlite
-.envgolf_league.db
 .env
 .git.BACKUP/
+
+# Bancos de dados: ficam so no servidor, nunca no git
+*.db
+*.db~*
+*.sqlite
+*.bk
+golf_league_2025_backup/
