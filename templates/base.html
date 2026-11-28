@@ -126,6 +126,58 @@
                 font-size: 0.85rem;
             }
         }
+
+        /* Divulgação GolfLoop (faixa abaixo do menu) */
+        .golfloop-promo {
+            display: block;
+            background: linear-gradient(90deg, #0d0f0d 0%, #1b1f1b 50%, #0d0f0d 100%);
+            border-bottom: 2px solid #3cc24a;
+            color: #c9cfc9;
+            text-decoration: none;
+            padding: 8px 0;
+            transition: background 0.25s ease;
+        }
+        .golfloop-promo:hover { background: linear-gradient(90deg, #111511 0%, #232a23 50%, #111511 100%); color: #fff; }
+        .golfloop-promo .gl-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        .golfloop-promo .gl-logo { display: flex; flex-direction: column; line-height: 1; }
+        .golfloop-promo .gl-nome {
+            font-family: "Arial Black", "Segoe UI", Arial, sans-serif;
+            font-weight: 900;
+            font-size: 1.35rem;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+        .golfloop-promo .gl-nome .gl-verde { color: #3cc24a; }
+        .golfloop-promo .gl-slogan {
+            font-size: 0.62rem;
+            letter-spacing: 0.12em;
+            color: #9aa39a;
+            margin-top: 3px;
+        }
+        .golfloop-promo .gl-texto { font-size: 0.9rem; }
+        .golfloop-promo .gl-texto strong { color: #fff; }
+        .golfloop-promo .gl-cta {
+            background: #3cc24a;
+            color: #0d0f0d;
+            font-weight: 800;
+            font-size: 0.82rem;
+            padding: 5px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .golfloop-promo:hover .gl-cta { background: #52d95f; transform: translateX(2px); }
+        @media (max-width: 576px) {
+            .golfloop-promo .gl-inner { gap: 12px; }
+            .golfloop-promo .gl-texto { display: none; }
+            .golfloop-promo .gl-nome { font-size: 1.15rem; }
+        }
     </style>
     
     {% block head %}{% endblock %}
@@ -299,7 +351,19 @@
             </div>
         </nav>
     </header>
-    
+
+    <!-- Divulgação GolfLoop -->
+    <a class="golfloop-promo" href="https://golfloop.com.br" target="_blank" rel="noopener" aria-label="Conheça o GolfLoop (abre em nova aba)">
+        <div class="container gl-inner">
+            <span class="gl-logo">
+                <span class="gl-nome"><span class="gl-verde">G</span>olf<span class="gl-verde">Loop</span></span>
+                <span class="gl-slogan">SEU JOGO, MEDIDO</span>
+            </span>
+            <span class="gl-texto">Conheça o <strong>golfloop.com.br</strong></span>
+            <span class="gl-cta">Acessar <i class="fas fa-arrow-right ms-1"></i></span>
+        </div>
+    </a>
+
     <!-- Atalho para Carteirinha Digital (apenas para jogadores logados) -->
     {% if session.user_id and not session.is_admin %}
     <div class="carteirinha-shortcut text-white py-2">
