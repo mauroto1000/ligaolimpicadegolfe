@@ -236,8 +236,61 @@
         font-weight: 800;
     }
 
+    /* ---- ARTE DA FASE (figura no lugar das chaves) ---- */
+    .playoffs-poster {
+        max-width: 760px;
+        margin: 0 auto 22px;
+    }
+    .playoffs-poster a {
+        display: block;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 3px solid #d4af37;
+        box-shadow: 0 10px 30px rgba(10, 50, 20, 0.35), 0 0 0 6px rgba(212, 175, 55, 0.15);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .playoffs-poster a:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 38px rgba(10, 50, 20, 0.42), 0 0 0 6px rgba(212, 175, 55, 0.25);
+    }
+    .playoffs-poster img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #0f3d1d;
+    }
+    .playoffs-poster-dica {
+        text-align: center;
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 8px;
+    }
+
+    .bracket-detalhes {
+        max-width: 100%;
+        margin-top: 6px;
+        border: 1px solid #dfe7df;
+        border-radius: 12px;
+        background: #f8fbf8;
+    }
+    .bracket-detalhes > summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 12px 16px;
+        font-weight: 700;
+        color: #1a5f2a;
+        text-align: center;
+    }
+    .bracket-detalhes > summary::-webkit-details-marker { display: none; }
+    .bracket-detalhes > summary .fa-chevron-down { transition: transform 0.2s ease; margin-left: 6px; }
+    .bracket-detalhes[open] > summary .fa-chevron-down { transform: rotate(180deg); }
+    .bracket-detalhes[open] > summary { border-bottom: 1px solid #dfe7df; }
+    .bracket-detalhes-corpo { padding: 16px; }
+
     @media (max-width: 576px) {
         .bracket-tabs button { padding: 8px 18px; font-size: 13px; }
+        .playoffs-poster a { border-width: 2px; border-radius: 12px; }
+        .bracket-detalhes-corpo { padding: 10px; }
     }
 </style>
 {% endblock %}
@@ -270,16 +323,40 @@
         </button>
     </div>
 
-    <div class="bracket-legend">
-        <span><span class="dot" style="background:#28a745;"></span> Venceu e avançou</span>
-        <span><span class="dot" style="background:#9aa0a6;"></span> Aguardando definição (passe o mouse para ver a origem)</span>
-    </div>
+    {# Arte da fase atual de cada bracket. Para trocar (ex.: arte da final),
+       basta colocar a nova imagem em static/images e mudar o caminho aqui. #}
+    {% set posters = {
+        2026: {
+            'campeao': ('images/playoffs_2026_semifinais_principal.jpg', 'Playoffs 2026 — Liga Principal — Semifinais'),
+            'prata': ('images/playoffs_2026_semifinais_prata.jpg', 'Playoffs 2026 — Liga Prata — Semifinais'),
+        },
+    }.get(edicao.year, {}) %}
 
     {% for bracket_key, bracket_label in [('campeao', 'Campeão'), ('prata', 'Liga Prata')] %}
+    {% set poster = posters.get(bracket_key) %}
     <div class="bracket-section {% if bracket_key == 'campeao' %}active{% endif %}" id="bracket-{{ bracket_key }}">
+        {% if poster %}
+        <div class="playoffs-poster">
+            <a href="{{ url_for('static', filename=poster[0]) }}" target="_blank" rel="noopener" title="Abrir em tamanho original">
+                <img src="{{ url_for('static', filename=poster[0]) }}" alt="{{ poster[1] }}"
+                     width="1200" height="1300" loading="{% if bracket_key == 'campeao' %}eager{% else %}lazy{% endif %}">
+            </a>
+            <div class="playoffs-poster-dica"><i class="fas fa-search-plus"></i> Toque na imagem para ampliar</div>
+        </div>
+        {% endif %}
+
         {% if not brackets.get(bracket_key) %}
         <p class="text-muted">Sem partidas neste bracket.</p>
         {% else %}
+        {% if poster %}
+        <details class="bracket-detalhes"{% if session.is_admin %} open{% endif %}>
+            <summary><i class="fas fa-sitemap"></i> Ver chaveamento completo<i class="fas fa-chevron-down"></i></summary>
+            <div class="bracket-detalhes-corpo">
+        {% endif %}
+        <div class="bracket-legend">
+            <span><span class="dot" style="background:#28a745;"></span> Venceu e avançou</span>
+            <span><span class="dot" style="background:#9aa0a6;"></span> Aguardando definição (passe o mouse para ver a origem)</span>
+        </div>
         <div class="bracket-wrapper">
             <div class="bracket-columns">
                 {% for round_key in round_order %}
@@ -380,7 +457,12 @@
                 {% endfor %}
             </div>
         </div>
+        {% if poster %}
+            </div>
+        </details>
+        {% endif %}
 
+        {% if not poster or campeoes.get(bracket_key) %}
         <div class="campeao-apex">
             <div class="campeao-box {% if not campeoes.get(bracket_key) %}pendente{% endif %}">
                 <i class="fas fa-trophy"></i>
@@ -390,6 +472,7 @@
                 <div class="campeao-nome">{{ campeoes.get(bracket_key) or 'A definir' }}</div>
             </div>
         </div>
+        {% endif %}
         {% endif %}
     </div>
     {% endfor %}
